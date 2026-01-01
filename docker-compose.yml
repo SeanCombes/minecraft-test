@@ -1,0 +1,47 @@
+services:
+  papermc:
+    image: silvaeudes/papermc-geyser-server:latest
+    container_name: papermc-server
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    stop_grace_period: 60s
+
+    ports:
+      - "25565:25565/tcp" # Java Edition
+      - "19132:19132/udp" # Bedrock Edition
+      - "25575:25575/tcp" # RCON
+
+    volumes:
+      - minecraft-data:/minecraft # Named volume (can be removed with -v)
+      # OR use bind mount (must delete manually):
+      # - ./data:/minecraft
+
+    env_file:
+      - .env
+
+    environment:
+      - JAVA_OPTS=-Xms${JAVA_MIN_MEMORY:-4G} -Xmx${JAVA_MAX_MEMORY:-6G}
+        -XX:+UseG1GC
+        -XX:+ParallelRefProcEnabled
+        -XX:MaxGCPauseMillis=200
+        -XX:+UnlockExperimentalVMOptions
+        -XX:+DisableExplicitGC
+        -XX:+AlwaysPreTouch
+        -XX:G1HeapRegionSize=8M
+        -Dusing.aikars.flags=https://mcflags.emc.gs
+
+    deploy:
+      resources:
+        limits:
+          memory: ${CONTAINER_MEMORY_LIMIT:-8G}
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  minecraft-data:
+
